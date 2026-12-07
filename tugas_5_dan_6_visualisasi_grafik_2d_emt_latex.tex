@@ -1,0 +1,64 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{\textbf{LAPORAN PRAKTIKUM KOMPUTASI MATEMATIKA}\\
+\large Kegiatan Belajar Pekan 5--6: Visualisasi Grafik Dua Dimensi (2D) dengan EMT}
+\author{Yunisa Rahmawati (NIM: 25030630098) \\ Kelas Matematika F --- S1 Matematika, FMIPA UNY}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Nama Mahasiswa} & : Yunisa Rahmawati \\
+\textbf{Nomor Induk Mahasiswa} & : 25030630098 \\
+\textbf{Kelas / Program Studi} & : Matematika F / S1 Matematika \\
+\textbf{Topik Praktikum} & : Kurva Eksplisit, Parametrik, Polar, Implisit, dan Bidang Vektor 2D \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pendahuluan}
+Visualisasi grafis merupakan komponen vital dalam analisis matematis untuk mengamati perilaku fungsi, titik potong kurva, asimtot, simetri, maupun daerah penyelesaian pertidaksamaan. Pada pekan ke-5 dan ke-6 ini, praktikum difokuskan pada pemanfaatan perintah \texttt{plot2d()} dan paket pendukung pada Euler Math Toolbox (EMT) untuk menggambar beragam representasi kurva dua dimensi.
+
+\section{Ragam Teknik Visualisasi 2D di EMT}
+\begin{enumerate}
+    \item \textbf{Kurva Fungsi Satu Peubah ($y = f(x)$):} Digambar menggunakan \texttt{plot2d("ekspresi", xmin, xmax)}. Penambahan kurva pada kanvas yang sama dilakukan melalui parameter \texttt{>add}, sedangkan kustomisasi tampilan menggunakan \texttt{color}, \texttt{thickness}, \texttt{style}, \texttt{grid}, dan \texttt{title}.
+    \item \textbf{Kurva Parametrik $(x(t), y(t))$:} Memetakan dua ekspresi fungsi terhadap parameter $t \in [t_{\min}, t_{\max}]$ menggunakan \texttt{plot2d("x(t)", "y(t)", xmin=tmin, xmax=tmax)} dengan opsi \texttt{>square} untuk menjaga skala isometrik.
+    \item \textbf{Kurva Koordinat Polar ($r = f(\theta)$):} Menggunakan parameter \texttt{>polar} untuk memvisualisasikan kurva mawar (\textit{rose curves}), kardioida, maupun spiral Archimedes.
+    \item \textbf{Kurva Implisit ($F(x, y) = 0$) dan Daerah Pertidaksamaan:} Menggunakan parameter \texttt{>implicit} untuk menggambar irisan kerucut atau kurva aljabar tertutup, serta \texttt{>filled} untuk mengarsir daerah di antara kurva.
+\end{enumerate}
+
+\section{Implementasi Kode Grafik 2D EMT}
+\begin{verbatim}
+// 1. Plot beberapa kurva fungsi eksplisit
+>plot2d(["sin(x)", "cos(x)", "0.5*x"], -pi, pi, color=[blue, red, green], ...
+>  thickness=2, title="Perbandingan Fungsi Trigonometri dan Linier"):
+
+// 2. Kurva parametrik Lissajous dengan aspek isometrik
+>plot2d("sin(3*t)", "cos(4*t)", xmin=0, xmax=2*pi, >square, ...
+>  color=purple, thickness=2, title="Kurva Lissajous (3:4)"):
+
+// 3. Kurva polar daun empat (r = cos(2*theta))
+>plot2d("cos(2*x)", 0, 2*pi, >polar, >square, color=teal, ...
+>  thickness=2, title="Kurva Mawar Polar r = cos(2*theta)"):
+
+// 4. Kurva implisit folium Descartes: x^3 + y^3 - 3*x*y = 0
+>plot2d("x^3 + y^3 - 3*x*y", -2, 2, -2, 2, >implicit, >square, ...
+>  color=maroon, thickness=2, title="Folium Descartes"):
+\end{verbatim}
+
+\section{Kesimpulan}
+Fungsi \texttt{plot2d()} pada EMT menyediakan antarmuka tunggal yang fleksibel untuk memvisualisasikan fungsi eksplisit, parametrik, polar, hingga persamaan implisit dengan pengaturan estetika yang presisi untuk keperluan publikasi ilmiah.
+
+\end{document}

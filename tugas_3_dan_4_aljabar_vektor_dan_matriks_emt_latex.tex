@@ -1,0 +1,72 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{\textbf{LAPORAN PRAKTIKUM KOMPUTASI MATEMATIKA}\\
+\large Kegiatan Belajar Pekan 3--4: Komputasi Aljabar, Vektor, dan Matriks dengan EMT}
+\author{Yunisa Rahmawati (NIM: 25030630098) \\ Kelas Matematika F --- S1 Matematika, FMIPA UNY}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Nama Mahasiswa} & : Yunisa Rahmawati \\
+\textbf{Nomor Induk Mahasiswa} & : 25030630098 \\
+\textbf{Kelas / Program Studi} & : Matematika F / S1 Matematika \\
+\textbf{Topik Praktikum} & : Operasi Vektor, Aljabar Matriks, Determinan, Nilai Eigen, dan SPL \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pendahuluan}
+Struktur data utama dalam Euler Math Toolbox (EMT) adalah matriks real maupun kompleks dua dimensi (dengan vektor sebagai matriks satu baris atau satu kolom). Pada kegiatan belajar pekan ke-3 dan ke-4 ini, dieksplorasi bahasa matriks EMT beserta integrasinya dengan Maxima untuk menyelesaikan persoalan aljabar linier, meliputi konstruksi matriks, perkalian elemen demi elemen versus perkalian matriks standar, penyelesaian sistem persamaan linier (SPL), dekomposisi matriks, serta perhitungan nilai dan vektor eigen.
+
+\section{Konsep dan Fungsi Utama Matriks di EMT}
+\begin{enumerate}
+    \item \textbf{Konstruksi Vektor dan Matriks:} Elemen dalam satu baris dipisahkan dengan koma (\texttt{,}), sedangkan baris baru dipisahkan dengan titik koma (\texttt{;}) di dalam kurung siku \texttt{[...]}. Matriks khusus dibangkitkan menggunakan \texttt{zeros(m, n)}, \texttt{ones(m, n)}, \texttt{id(n)}, dan \texttt{diag(v)}.
+    \item \textbf{Perbedaan Operator Perkalian:} Operator \texttt{*} melakukan perkalian komponen demi komponen (\textit{Hadamard product}), sedangkan operator titik \texttt{.} melakukan perkalian matriks standar $C = AB$. Transpos matriks dinyatakan dengan tanda petik tunggal \texttt{'}.
+    \item \textbf{Penyelesaian Sistem Persamaan Linier ($Ax = b$):} EMT menyediakan operator garis miring terbalik \texttt{A\textbackslash b}, fungsi \texttt{lu(A)}, serta fungsi simbolik Maxima \texttt{linsolve()}.
+    \item \textbf{Determinan, Invers, dan Nilai Eigen:} Determinan dihitung via \texttt{det(A)}, invers matriks via \texttt{inv(A)}, rank matriks via \texttt{rank(A)}, dan nilai serta vektor eigen melalui \texttt{\{l, V\} = eigen(A)}.
+\end{enumerate}
+
+\section{Eksplorasi Perintah dan Penyelesaian Studi Kasus}
+\begin{verbatim}
+// Konstruksi matriks, perkalian matriks, determinan, dan invers
+>A := [2, 1, -1; -3, -1, 2; -2, 1, 2];
+>b := [8; -11; -3];
+>det(A)
+-1
+
+// Penyelesaian Sistem Persamaan Linier Ax = b
+>x := A\b
+             2
+             3
+            -1
+
+// Verifikasi residu A.x - b
+>A.x - b
+             0
+             0
+             0
+
+// Nilai eigen dan vektor eigen matriks simetris
+>S := [4, 1; 1, 3];
+>{lambda, V} := eigen(S);
+>real(lambda)
+[4.61803398875,  2.38196601125]
+\end{verbatim}
+
+\section{Kesimpulan}
+Bahasa matriks pada EMT dirancang secara ringkas dan ekspresif sehingga operasi aljabar linier tingkat lanjut---seperti penyelesaian SPL berukuran besar, faktorisasi matriks, dan analisis spektral (nilai eigen)---dapat dieksekusi dengan akurasi numerik tinggi maupun verifikasi simbolik eksak.
+
+\end{document}

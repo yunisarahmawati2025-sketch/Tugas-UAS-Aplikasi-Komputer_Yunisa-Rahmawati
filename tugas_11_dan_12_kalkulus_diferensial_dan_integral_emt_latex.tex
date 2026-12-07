@@ -1,0 +1,82 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{\textbf{LAPORAN PRAKTIKUM KOMPUTASI MATEMATIKA}\\
+\large Kegiatan Belajar Pekan 11--12: Kalkulus Diferensial dan Integral dengan EMT}
+\author{Yunisa Rahmawati (NIM: 25030630098) \\ Kelas Matematika F --- S1 Matematika, FMIPA UNY}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Nama Mahasiswa} & : Yunisa Rahmawati \\
+\textbf{Nomor Induk Mahasiswa} & : 25030630098 \\
+\textbf{Kelas / Program Studi} & : Matematika F / S1 Matematika \\
+\textbf{Topik Praktikum} & : Limit, Diferensiasi, Deret Taylor, Integrasi Kuadratur, dan PDB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pendahuluan}
+Pada kegiatan belajar pekan ke-11 dan ke-12, praktikum mendalami penerapan Euler Math Toolbox (EMT) untuk analisis kalkulus tingkat lanjut, baik secara analitik melalui Maxima maupun secara numerik menggunakan algoritma pendekatan presisi tinggi. Pembahasan mencakup perhitungan limit, turunan fungsi komposisi, ekspansi deret Taylor/Maclaurin, penghampiran integral tentu, serta penyelesaian persamaan diferensial biasa (PDB).
+
+\section{Metode Komputasi Kalkulus di EMT}
+\begin{enumerate}
+    \item \textbf{Limit dan Kekontinuan:} Perintah simbolik \texttt{\&limit(f(x), x, a)} menghitung nilai limit dua sisi maupun limit sepihak, termasuk bentuk tak tentu $0/0$ dan $\infty/\infty$.
+    \item \textbf{Diferensiasi dan Deret Taylor:} Turunan numerik dievaluasi melalui \texttt{dif(f, x)} atau \texttt{dif2(f, x)}, sedangkan ekspansi polinomial Taylor orde-$n$ di sekitar $x_0$ dihitung dengan \texttt{\&taylor(f(x), x, x0, n)}.
+    \item \textbf{Integrasi Numerik dan Simbolik:} Integrasi analitik menggunakan \texttt{\&integrate(f(x), x, a, b)}, sedangkan integrasi numerik menggunakan \texttt{integrate("f(x)", a, b)}, kuadratur Gauss \texttt{gauss("f(x)", a, b)}, dan integral lipat dua \texttt{integrate2("f(x, y)", a, b, c, d)}.
+    \item \textbf{Persamaan Diferensial Biasa (PDB):} Solusi simbolik PDB dilakukan dengan \texttt{\&ode2()}, sedangkan solusi numerik masalah nilai awal dihitung menggunakan metode Runge-Kutta \texttt{ode("f(x, y)", x\_vec, y0)}.
+\end{enumerate}
+
+\section{Eksplorasi Perintah Kalkulus dan Keluaran}
+\begin{verbatim}
+// 1. Limit bentuk tak tentu dan ekspansi deret Taylor
+>&limit((sin(x) - x)/x^3, x, 0)
+                                       1
+                                     - -
+                                       6
+
+>&taylor(exp(x)*cos(x), x, 0, 5)
+                                  3    4    5
+                                 x    x    x
+                         1 + x - -- - -- - --
+                                 3    6    30
+
+// 2. Perbandingan integrasi simbolik dan kuadratur numerik Gauss
+>&integrate(exp(-x^2), x, 0, 1)
+                                sqrt(pi) erf(1)
+                                ---------------
+                                       2
+
+>gauss("exp(-x^2)", 0, 1), integrate("exp(-x^2)", 0, 1)
+0.746824132812
+0.746824132812
+
+// 3. Integral lipat dua fungsi f(x, y) = x*y^2 pada [0, 2] x [1, 3]
+>integrate2("x*y^2", 0, 2, 1, 3)
+17.3333333333
+
+// 4. Solusi numerik PDB y' = -2*x*y dengan y(0) = 1 pada selang [0, 2]
+>t := linspace(0, 2, 200);
+>y := ode("-2*x*y", t, 1);
+>y[$]
+0.0183156388887
+>exp(-4)
+0.0183156388887
+\end{verbatim}
+
+\section{Kesimpulan}
+Kombinasi algoritma numerik adaptif (kuadratur Gauss dan metode Runge-Kutta) dengan manipulasi simbolik Maxima menjadikan EMT perangkat yang sangat andal untuk memverifikasi teorema kalkulus diferensial, kalkulus integral, deret tak hingga, dan persamaan diferensial.
+
+\end{document}

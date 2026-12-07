@@ -1,0 +1,69 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{\textbf{LAPORAN PRAKTIKUM KOMPUTASI MATEMATIKA}\\
+\large Kegiatan Belajar Pekan 1: Pengenalan Dasar Euler Math Toolbox (EMT)}
+\author{Yunisa Rahmawati (NIM: 25030630098) \\ Kelas Matematika F --- S1 Matematika, FMIPA UNY}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Nama Mahasiswa} & : Yunisa Rahmawati \\
+\textbf{Nomor Induk Mahasiswa} & : 25030630098 \\
+\textbf{Kelas / Program Studi} & : Matematika F / S1 Matematika \\
+\textbf{Topik Praktikum} & : Antarmuka, Sintaksis Dasar, dan Operasi Aritmetika EMT \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pendahuluan}
+Euler Math Toolbox (EMT) merupakan perangkat lunak komputasi matematika terpadu yang menggabungkan kemampuan perhitungan numerik berkecepatan tinggi dengan manipulasi aljabar simbolik melalui integrasi mesin \textit{Computer Algebra System} (CAS) Maxima. Pada kegiatan belajar pekan pertama ini, praktikum difokuskan pada pengenalan lingkungan kerja notebook EMT, aturan penulisan sintaksis perintah, eksekusi operasi aritmetika dasar, pendefinisian variabel dan fungsi sederhana, serta manajemen format tampilan bilangan.
+
+\section{Ringkasan Perintah Dasar dan Sintaksis EMT}
+\begin{enumerate}
+    \item \textbf{Baris Perintah dan Komentar:} Setiap baris perintah yang dieksekusi diawali dengan tanda \texttt{>}. Teks di luar baris perintah berfungsi sebagai narasi dokumentasi, sedangkan komentar kode diawali dengan \texttt{//}.
+    \item \textbf{Eksekusi dan Penekanan Keluaran:} Mengakhiri suatu perintah dengan tanda titik koma (\texttt{;}) menyembunyikan keluaran numerik pada layar, sementara tanda titik dua (\texttt{:}) menyisipkan keluaran grafik ke dalam notebook.
+    \item \textbf{Operator Aritmetika dan Konstanta Baku:} EMT mendukung operasi dasar \texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}, serta perpangkatan \texttt{\^} atau \texttt{**}. Konstanta matematis bawaan mencakup \texttt{pi} ($\pi \approx 3{,}14159265$), \texttt{E} ($e \approx 2{,}71828183$), dan satuan imajiner \texttt{I} ($i = \sqrt{-1}$).
+    \item \textbf{Penugasan Variabel dan Fungsi:} Variabel didefinisikan menggunakan operator \texttt{=} atau \texttt{:=}. Fungsi dapat didefinisikan secara ringkas dengan sintaksis \texttt{function f(x) := ekspresi}.
+\end{enumerate}
+
+\section{Contoh Eksekusi Perintah Dasar}
+\begin{verbatim}
+// Operasi aritmetika dan konstanta matematis
+>2^10 + sqrt(144) - sin(pi/6)
+1035.5
+
+// Pendefinisian variabel dan evaluasi ekspresi
+>a := 3.5; b := 4.2;
+>c := sqrt(a^2 + b^2)
+5.46717477313
+
+// Pendefinisian dan pemanggilan fungsi sederhana
+>function f(x) := x^3 - 4*x + 1
+>f(2), f(-1.5)
+1
+3.625
+
+// Pengaturan format tampilan bilangan
+>frac(0.375 + 1/6)
+13/24
+>longformat; pi
+3.141592653589793
+\end{verbatim}
+
+\section{Kesimpulan}
+Melalui praktikum pekan pertama, mahasiswa telah memahami struktur kerja dokumen notebook pada Euler Math Toolbox (EMT), mampu membedakan evaluasi numerik dan simbolik dasar, serta terampil menerapkan sintaksis operasi matematika dasar dan pengelolaan variabel.
+
+\end{document}

@@ -1,0 +1,68 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{\textbf{LAPORAN PRAKTIKUM KOMPUTASI MATEMATIKA}\\
+\large Kegiatan Belajar Pekan 9--10: Visualisasi Grafik Tiga Dimensi (3D) dengan EMT}
+\author{Yunisa Rahmawati (NIM: 25030630098) \\ Kelas Matematika F --- S1 Matematika, FMIPA UNY}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Nama Mahasiswa} & : Yunisa Rahmawati \\
+\textbf{Nomor Induk Mahasiswa} & : 25030630098 \\
+\textbf{Kelas / Program Studi} & : Matematika F / S1 Matematika \\
+\textbf{Topik Praktikum} & : Permukaan Fungsi Dua Peubah, Kurva Ruang 3D, dan Permukaan Parametrik \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pendahuluan}
+Pemahaman terhadap fungsi multivariat $z = f(x, y)$, permukaan kuadrik, dan lintasan partikel di ruang $\mathbb{R}^3$ memerlukan representasi visual tiga dimensi yang informatif. Pada kegiatan belajar pekan ke-9 dan ke-10 ini, dieksplorasi perintah \texttt{plot3d()} pada Euler Math Toolbox (EMT) beserta teknik pencahayaan, pewarnaan berdasarkan ketinggian (\texttt{>spectral}), garis kontur (\texttt{>level}), kurva ruang (\texttt{>wire}), dan permukaan parametrik.
+
+\section{Teknik Visualisasi Ruang 3D di EMT}
+\begin{enumerate}
+    \item \textbf{Permukaan Fungsi Dua Peubah $z = f(x, y)$:} Digambar menggunakan \texttt{plot3d("ekspresi", xmin, xmax, ymin, ymax)} dengan pengaturan resolusi kisi \texttt{n} dan sudut pandang kamera \texttt{angle}, \texttt{height}, serta \texttt{zoom}.
+    \item \textbf{Garis Kontur dan Peta Ketinggian (\texttt{>level}):} Menambahkan kurva ketinggian konstan $f(x, y) = c$ di atas permukaan 3D untuk menganalisis titik ekstremum dan titik pelana (\textit{saddle point}).
+    \item \textbf{Kurva Ruang 3D $(x(t), y(t), z(t))$:} Memvisualisasikan lintasan satu parameter seperti heliks melingkar dengan \texttt{plot3d("x(t)", "y(t)", "z(t)", xmin=t0, xmax=t1, >wire)}.
+    \item \textbf{Permukaan Parametrik $(x(u, v), y(u, v), z(u, v))$:} Digunakan untuk merekonstruksi objek tertutup seperti torus, bola, dan pita M\"obius.
+\end{enumerate}
+
+\section{Implementasi Kode Grafik 3D EMT}
+\begin{verbatim}
+// 1. Permukaan pelana dengan pewarnaan spektral dan kontur
+>plot3d("x^2 - y^2", -2, 2, -2, 2, n=40, >spectral, >level, ...
+>  angle=35, height=25, title="Permukaan Pelana z = x^2 - y^2"):
+
+// 2. Fungsi gelombang teredam 3D: sin(r)/r
+>plot3d("sin(sqrt(x^2+y^2))/sqrt(x^2+y^2+0.001)", -8, 8, -8, 8, ...
+>  n=50, >spectral, angle=40, height=30, title="Gelombang Sinc 3D"):
+
+// 3. Kurva ruang heliks melingkar
+>plot3d("cos(t)", "sin(t)", "0.2*t", xmin=0, xmax=6*pi, >wire, ...
+>  thickness=3, color=blue, title="Kurva Ruang Heliks 3D"):
+
+// 4. Permukaan parametrik Torus
+>u := linspace(0, 2*pi, 40); v := linspace(0, 2*pi, 30)';
+>R := 3; r := 1;
+>X := (R + r*cos(v))*cos(u);
+>Y := (R + r*cos(v))*sin(u);
+>Z := r*sin(v)*ones(size(u));
+>plot3d(X, Y, Z, >spectral, >own, title="Permukaan Parametrik Torus"):
+\end{verbatim}
+
+\section{Kesimpulan}
+Melalui perintah \texttt{plot3d()} dan parameter visualisasinya pada EMT, berbagai struktur geometris dan analitik dalam ruang tiga dimensi dapat ditampilkan secara interaktif dan jelas, sehingga mempermudah analisis titik kritis fungsi multivariat maupun bentuk topologi permukaan parametrik.
+
+\end{document}

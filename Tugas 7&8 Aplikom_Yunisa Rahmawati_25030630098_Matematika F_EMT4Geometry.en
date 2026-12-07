@@ -1,0 +1,355 @@
+﻿% * Penyelesaian Latihan EMT4Geometry
+% 
+% Notebook ini berisi penyelesaian semua latihan pada EMT4Geometry: 6 soal tentang segitiga ABC
+% (setelah Contoh 1) dan 5 soal di bagian akhir (segi-n beraturan, parabola, segi-4 garis
+% singgung, ellips, hiperbola). Setiap bagian berdiri sendiri, jadi dapat dijalankan satu per satu.
+% Angka pada komentar "Hasil" dihitung terpisah untuk pengecekan; tampilan sebenarnya muncul
+% saat perintah dijalankan di EMT.
+>load geometry;
+% * Bagian A: Latihan Segitiga ABC (Lingkaran Dalam dan Lingkaran Luar)
+% 
+% Data: A=(1,0), B=(0,1), C=(2,2). Catatan penamaan: huruf I dan E tidak dipakai sebagai nama
+% variabel karena di EMT keduanya punya arti khusus (I satuan imajiner). Pusat lingkaran dalam
+% diberi nama Pd, dan titik singgungnya K1 (pada BC), K2 (pada CA), K3 (pada AB).
+>clg; setPlotRange(-0.5,2.5,-0.5,2.5); aspect(1);
+>A=[1,0]; B=[0,1]; C=[2,2];
+>plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C");
+>plotSegment(A,B); plotSegment(B,C); plotSegment(C,A);
+>lAB=lineThrough(A,B); lBC=lineThrough(B,C); lCA=lineThrough(C,A);
+% Pusat lingkaran dalam = titik potong garis-garis bagi sudut.
+>l=angleBisector(A,C,B); g=angleBisector(C,A,B);
+>Pd=lineIntersection(l,g); r=norm(Pd-projectToLine(Pd,lAB));
+>color(5); plotLine(l); plotLine(g); color(1);
+>plotPoint(Pd,"Pd"); plotCircle(circleWithCenter(Pd,r)):
+ %image% Latihan_EMT4Geometry-001.png
+% Hasil: Pd=[0.860380, 0.860380], r=0.509654.
+% ** Soal A1: Titik singgung lingkaran dalam dengan sisi-sisi segitiga
+% 
+% Titik singgung adalah proyeksi pusat lingkaran dalam pada masing-masing sisi
+% (jari-jari tegak lurus garis singgung).
+>K1=projectToLine(Pd,lBC); K2=projectToLine(Pd,lCA); K3=projectToLine(Pd,lAB);
+>plotPoint(K1,"D"); plotPoint(K2,"E"); plotPoint(K3,"F"):
+ %image% Latihan_EMT4Geometry-002.png
+>K1, K2, K3
+[0.632456,  1.31623]
+[1.31623,  0.632456]
+[0.5,  0.5]
+% Hasil: D=[0.632456, 1.316228] pada BC; E=[1.316228, 0.632456] pada CA; F=[0.5, 0.5] pada AB.
+% ** Soal A2: Segitiga dengan titik sudut ketiga titik singgung
+>color(3); plotSegment(K1,K2); plotSegment(K2,K3); plotSegment(K3,K1); color(1):
+ %image% Latihan_EMT4Geometry-003.png
+% Untuk mengetahui jenis segitiganya, hitung panjang sisi dan besar sudutnya.
+>distance(K1,K2), distance(K2,K3), distance(K3,K1)
+0.966999966873
+0.826905214631
+0.826905214631
+>degprint(computeAngle(K2,K1,K3)), degprint(computeAngle(K1,K2,K3)), degprint(computeAngle(K1,K3,K2))
+54°13'2.91''
+54°13'2.91''
+71°33'54.18''
+% Hasil: DE=0.96700; EF=FD=0.82691. Sudut D=E=54.2175 derajat dan sudut F=71.5651 derajat.
+% Kesimpulan: segitiga DEF adalah segitiga sama kaki (EF=FD), lancip, dan bukan sama sisi. Hal ini
+% wajar karena segitiga ABC sendiri sama kaki (CA=CB=akar 5), sehingga pencerminan terhadap
+% sumbu simetri melalui C menukar D dan E sedangkan F tetap di tempatnya.
+% ** Soal A3: Luas segitiga DEF
+>areaTriangle(K1,K2,K3)
+0.324341649025
+% Hasil: 0.324342.
+% Pengecekan dengan rumus luas segitiga kontak: L(DEF) = L(ABC) * r / (2R).
+>cc=circleThrough(A,B,C); R=getCircleRadius(cc); O=getCircleCenter(cc);
+>areaTriangle(A,B,C)*r/(2*R)
+0.324341649025
+% Hasil: 0.324342 (sama dengan hasil di atas).
+% ** Soal A4: Garis bagi sudut ketiga juga melalui pusat lingkaran dalam
+% 
+% Garis bagi sudut di B dibuat, lalu diperiksa jaraknya dari Pd dan titik potongnya dengan garis
+% bagi di C.
+>m=angleBisector(A,B,C); color(6); plotLine(m); color(1):
+ %image% Latihan_EMT4Geometry-004.png
+>norm(Pd-projectToLine(Pd,m))
+0
+>lineIntersection(m,l)
+[0.86038,  0.86038]
+>Pd
+[0.86038,  0.86038]
+% Hasil: jarak Pd ke garis m sama dengan 0 (galat pembulatan sekitar 1e-16) dan
+% lineIntersection(m,l) = [0.860380, 0.860380] = Pd.
+% Argumen teoritis: titik pada garis bagi sudut berjarak sama ke kedua sisi sudut itu. Pd berada
+% pada bagi sudut A dan C, sehingga jarak Pd ke AB = jarak ke CA dan jarak Pd ke BC = jarak ke
+% CA. Jadi jarak Pd ke AB = jarak Pd ke BC, artinya Pd juga terletak pada garis bagi sudut B.
+% Pengecekan jarak Pd ke ketiga sisi:
+>norm(Pd-K1), norm(Pd-K2), norm(Pd-K3)
+0.509653732104
+0.509653732104
+0.509653732104
+% Hasil: ketiganya 0.509654.
+% ** Soal A5: Gambar jari-jari lingkaran dalam
+>color(4); plotSegment(Pd,K1); plotSegment(Pd,K2); plotSegment(Pd,K3); color(1):
+ %image% Latihan_EMT4Geometry-005.png
+% Cek bahwa jari-jari tegak lurus sisi (hasil kali titik = 0):
+>(Pd-K1).(C-B)', (Pd-K2).(A-C)', (Pd-K3).(B-A)'
+0
+0
+0
+% Hasil: ketiganya 0 (sampai galat pembulatan).
+% ** Soal A6: Luas lingkaran luar dan lingkaran dalam, dan hubungannya dengan luas ABC
+>Lluar=pi*R^2, Ldalam=pi*r^2, Labc=areaTriangle(A,B,C)
+4.36332312999
+0.81601903655
+1.5
+% Hasil: luas lingkaran luar = 4.363323; luas lingkaran dalam = 0.816019; luas ABC = 1.5.
+% Hubungan yang dapat ditunjukkan:
+% 
+% 1. Urutan: luas lingkaran dalam < luas ABC < luas lingkaran luar (0.816 < 1.5 < 4.363),
+% karena lingkaran dalam terletak di dalam segitiga dan segitiga terletak di dalam lingkaran
+% luar.
+% 2. Luas segitiga L = r*s (s = setengah keliling) dan L = abc/(4R). Dengan demikian
+% L = r*s dan R = abc/(4L).
+>sa=distance(B,C); sb=distance(C,A); sc=distance(A,B); s=(sa+sb+sc)/2;
+>r*s, sa*sb*sc/(4*R)
+1.5
+1.5
+% Hasil: keduanya 1.5.
+% 3. Perbandingan luas kedua lingkaran sama dengan kuadrat perbandingan jari-jarinya.
+>Ldalam/Lluar, (r/R)^2
+0.187017787187
+0.187017787187
+% Hasil: 0.187018 (keduanya sama).
+% 4. Rumus Euler: jarak pusat luar ke pusat dalam memenuhi OPd^2 = R^2 - 2Rr, sehingga R >= 2r
+% dan Ldalam/Lluar <= 1/4.
+>distance(O,Pd)^2, R^2-2*R*r
+0.187623522129
+0.187623522129
+% Hasil: 0.187624 (keduanya sama), jadi R >= 2r dan 0.187 <= 0.25 terpenuhi.
+% * Bagian B: Latihan Akhir
+% ** Soal B1: Segi-n beraturan dengan pusat O, n, dan jari-jari lingkaran luar r
+% 
+% Titik-titik sudut segi-n beraturan adalah titik potong lingkaran luar dengan garis-garis
+% melalui pusat yang saling membentuk sudut 360/n. Untuk n ganjil satu titik sudut berada di
+% atas, dan untuk n genap dua titik sudut berada di kanan dan kiri lurus dengan pusat. Titik
+% potong itu dihitung langsung sebagai O + r (cos t, sin t) dengan t = t0 + k*(2 pi/n).
+>function segiN (O,n,r) ...
+$  if mod(n,2)==1 then phi0=pi/2; else phi0=0; endif;
+$  t=phi0+(0:n-1)*2*pi/n;
+$  return ((O[1]+r*cos(t))')|((O[2]+r*sin(t))');
+$endfunction
+% Fungsi segiN mengembalikan matriks n x 2 yang barisnya adalah titik sudut. Fungsi berikut
+% menggambar segi-n beserta lingkaran luar dan jari-jari ke tiap titik sudut.
+>function gambarSegiN (O,n,r) ...
+$  V=segiN(O,n,r);
+$  clg;
+$  setPlotRange(O[1]-1.3*r,O[1]+1.3*r,O[2]-1.3*r,O[2]+1.3*r);
+$  aspect(1);
+$  plotCircle(circleWithCenter(O,r));
+$  loop 1 to n
+$    A=V[index]; B=V[mod(index,n)+1];
+$    plotSegment(O,A); plotSegment(A,B); plotPoint(A);
+$  end;
+$  plotPoint(O,"O");
+$  return V;
+$endfunction
+>V=gambarSegiN([0,0],3,3):
+ %image% Latihan_EMT4Geometry-006.png
+>V=gambarSegiN([0,0],4,3):
+ %image% Latihan_EMT4Geometry-007.png
+>V=gambarSegiN([0,0],5,3):
+ %image% Latihan_EMT4Geometry-008.png
+>V=gambarSegiN([0,0],6,3):
+ %image% Latihan_EMT4Geometry-009.png
+>V=gambarSegiN([0,0],7,3):
+ %image% Latihan_EMT4Geometry-010.png
+>V=gambarSegiN([0,0],8,3):
+ %image% Latihan_EMT4Geometry-011.png
+% Pengecekan untuk segi-5 dengan r=3: semua titik sudut berjarak r dari pusat dan semua sisi
+% sama panjang, yaitu 2 r sin(pi/n).
+>V=segiN([0,0],5,3);
+>sqrt(V[,1]^2+V[,2]^2)
+            3 
+            3 
+            3 
+            3 
+            3 
+>distance(V[1],V[2]), distance(V[2],V[3]), 2*3*sin(pi/5)
+3.52671151375
+3.52671151375
+3.52671151375
+% Hasil: jarak ke pusat semuanya 3, dan panjang sisi 3.526712.
+% ** Soal B2: Parabola melalui tiga titik
+% 
+% Misalkan y = a x^2 + b x + c. Substitusi ketiga titik menghasilkan SPL 3 persamaan dengan
+% tak diketahui a, b, c. Matriks koefisiennya bentuk [x^2, x, 1] dan ruas kanannya y.
+>function parabolaTigaTitik (A,B,C) ...
+$  M=[A[1]^2,A[1],1; B[1]^2,B[1],1; C[1]^2,C[1],1];
+$  v=[A[2];B[2];C[2]];
+$  return (M\v)';
+$endfunction
+>A=[-2,7]; B=[0,-1]; C=[3,2];
+>sol=parabolaTigaTitik(A,B,C); a=sol[1]; b=sol[2]; c=sol[3];
+>sol
+[1,  -2,  -1]
+% Hasil: a=1, b=-2, c=-1, jadi parabolanya y = x^2 - 2x - 1.
+% Cek bahwa ketiga titik memenuhi persamaan (hasil 0):
+>a*A[1]^2+b*A[1]+c-A[2], a*B[1]^2+b*B[1]+c-B[2], a*C[1]^2+b*C[1]+c-C[2]
+0
+0
+0
+% Pengecekan eksak dengan Maxima:
+>&solve([a*(-2)^2+b*(-2)+c=7, c=-1, 9*a+3*b+c=2],[a,b,c])
+
+                     [[a = 1, b = - 2, c = - 1]]
+
+>plot2d("a*x^2+b*x+c",-4,5,color=4);
+>plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C"):
+ %image% Latihan_EMT4Geometry-012.png
+% Contoh kedua dengan titik yang tidak seindah itu:
+>A=[-1,2]; B=[1,-3]; C=[4,1];
+>sol=parabolaTigaTitik(A,B,C); a=sol[1]; b=sol[2]; c=sol[3]; sol
+[0.766667,  -2.5,  -1.26667]
+>plot2d("a*x^2+b*x+c",-3,6,color=4);
+>plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C"):
+ %image% Latihan_EMT4Geometry-013.png
+% ** Soal B3: Segi-4 garis singgung
+% 
+% Suatu segi-4 adalah segi-4 garis singgung jika keempat garis bagi sudutnya bertemu di satu
+% titik. Pusat itu berjarak sama ke keempat sisi, sehingga menjadi pusat lingkaran dalamnya.
+% Fungsi berikut mencari titik potong garis bagi sudut A dan B, lalu mengukur jarak titik itu ke
+% garis bagi sudut C dan D. Jika keduanya 0 (sampai galat pembulatan), segi-4 tersebut adalah
+% segi-4 garis singgung.
+>function cekSegi4 (A,B,C,D) ...
+$  bA=angleBisector(D,A,B); bB=angleBisector(A,B,C);
+$  bC=angleBisector(B,C,D); bD=angleBisector(C,D,A);
+$  P=lineIntersection(bA,bB);
+$  e1=norm(P-projectToLine(P,bC));
+$  e2=norm(P-projectToLine(P,bD));
+$  return {P,e1,e2};
+$endfunction
+% Contoh 1: A=(1,1/2), B=(1/7,8/7), C=(-5,-1), D=(1,-1) (dibuat dari lingkaran satuan).
+>A=[1,1/2]; B=[1/7,8/7]; C=[-5,-1]; D=[1,-1];
+>{P,e1,e2}=cekSegi4(A,B,C,D);
+>P, e1, e2
+[0,  0]
+0
+0
+% Hasil: P=[0, 0], e1 dan e2 sama dengan 0 (galat sekitar 1e-16). Jadi segi-4 garis singgung.
+>clg; setPlotRange(-6,2,-3,3); aspect(1);
+>plotPoint(A,"A"); plotPoint(B,"B"); plotPoint(C,"C"); plotPoint(D,"D");
+>plotSegment(A,B); plotSegment(B,C); plotSegment(C,D); plotSegment(D,A);
+>color(5); plotLine(angleBisector(D,A,B)); plotLine(angleBisector(A,B,C)); ...
+>plotLine(angleBisector(B,C,D)); plotLine(angleBisector(C,D,A)); color(1);
+>r=norm(P-projectToLine(P,lineThrough(A,B)));
+>plotPoint(P,"P"); plotCircle(circleWithCenter(P,r)):
+ %image% Latihan_EMT4Geometry-014.png
+% Jari-jari lingkaran dalam sama dengan jarak P ke keempat sisi:
+>r, norm(P-projectToLine(P,lineThrough(B,C))), norm(P-projectToLine(P,lineThrough(C,D))), norm(P-projectToLine(P,lineThrough(D,A)))
+1
+1
+1
+1
+% Hasil: keempatnya 1.
+% Syarat panjang sisi. Catatan: soal menyebut "hasil kali panjang sisi yang berhadapan sama",
+% tetapi teorema yang benar (Teorema Pitot) berbunyi JUMLAH panjang sisi-sisi berhadapan sama:
+% AB+CD = BC+DA. Berikut pengecekannya, termasuk pembuktian bahwa hasil kali tidak berlaku.
+>sisi=[distance(A,B),distance(B,C),distance(C,D),distance(D,A)]
+[1.07143,  5.57143,  6,  1.5]
+>sisi[1]+sisi[3], sisi[2]+sisi[4]
+7.07142857143
+7.07142857143
+>sisi[1]*sisi[3], sisi[2]*sisi[4]
+6.42857142857
+8.35714285714
+% Hasil: AB+CD = BC+DA = 7.071429 (sama), tetapi AB*CD = 6.428571 dan BC*DA = 8.357143
+% (tidak sama). Jadi syarat yang benar adalah jumlah, bukan hasil kali.
+% Bukti (arah segi-4 garis singgung maka AB+CD = BC+DA): jika lingkaran dalam menyinggung AB,
+% BC, CD, DA di titik-titik yang membagi sisi menjadi ruas singgung x (dari A), y (dari B),
+% z (dari C), w (dari D), maka panjang garis singgung dari satu titik ke lingkaran sama, sehingga
+% AB=x+y, BC=y+z, CD=z+w, DA=w+x. Maka AB+CD = x+y+z+w = BC+DA.
+% Arah sebaliknya (jika AB+CD = BC+DA maka ada lingkaran dalam) juga berlaku untuk segi-4 konveks.
+% Contoh 2: segi-4 yang bukan garis singgung (titik D digeser menjadi (1,-2)).
+>D=[1,-2];
+>{P,e1,e2}=cekSegi4(A,B,C,D);
+>e1, e2
+0.420569839839
+0.529729809788
+>sisi=[distance(A,B),distance(B,C),distance(C,D),distance(D,A)];
+>sisi[1]+sisi[3], sisi[2]+sisi[4]
+7.15419110173
+8.07142857143
+% Hasil: e1 dan e2 tidak 0, dan AB+CD = 7.154191 tidak sama dengan BC+DA = 8.071429. Jadi
+% keempat garis bagi tidak bertemu di satu titik dan segi-4 ini bukan segi-4 garis singgung,
+% sehingga lingkaran dalam tidak digambar. Kedua kriteria (garis bagi dan jumlah sisi
+% berhadapan) memberikan kesimpulan yang sama.
+% ** Soal B4: Ellips dengan fokus P dan Q
+% 
+% Ellips adalah tempat kedudukan titik X dengan |XP|+|XQ| = 2a (konstan, dengan 2a > |PQ|).
+% Pusatnya titik tengah PQ, c = |PQ|/2, b = akar(a^2-c^2). Dengan u = vektor satuan arah PQ
+% dan v tegak lurus u, titik-titiknya adalah M + a cos(t) u + b sin(t) v.
+>function elips (P,Q,a) ...
+$  M=(P+Q)/2; c=norm(Q-P)/2; b=sqrt(a^2-c^2);
+$  u=(Q-P)/norm(Q-P); v=[-u[2],u[1]];
+$  t=linspace(0,2*pi,400);
+$  x=M[1]+a*cos(t)*u[1]+b*sin(t)*v[1];
+$  y=M[2]+a*cos(t)*u[2]+b*sin(t)*v[2];
+$  return {x,y};
+$endfunction
+>P=[-3,-1]; Q=[3,1]; a=5;
+>{xe,ye}=elips(P,Q,a);
+>clg; plot2d(xe,ye,square=1,color=4);
+>plotPoint(P,"P"); plotPoint(Q,"Q"); plotSegment(P,Q);
+>k=70; X=[xe[k],ye[k]]; plotPoint(X,"X"); plotSegment(X,P); plotSegment(X,Q):
+ %image% Latihan_EMT4Geometry-015.png
+% Pengecekan definisi: jumlah jarak ke P dan Q harus konstan sama dengan 2a=10 untuk semua titik.
+>dd=sqrt((xe-P[1])^2+(ye-P[2])^2)+sqrt((xe-Q[1])^2+(ye-Q[2])^2); min(dd), max(dd)
+10
+10
+>distance(X,P)+distance(X,Q)
+10
+% Hasil: min dan max keduanya 10 (galat sekitar 1e-15).
+% ** Soal B5: Hiperbola dengan fokus P dan Q
+% 
+% Hiperbola adalah tempat kedudukan titik X dengan selisih mutlak |XP|-|XQ| = 2a (konstan,
+% dengan 2a < |PQ|). Di sini c = |PQ|/2 > a dan b = akar(c^2-a^2). Kedua cabangnya adalah
+% M +/- a cosh(t) u + b sinh(t) v.
+>function hiperbola (P,Q,a,tm) ...
+$  M=(P+Q)/2; c=norm(Q-P)/2; b=sqrt(c^2-a^2);
+$  u=(Q-P)/norm(Q-P); v=[-u[2],u[1]];
+$  t=linspace(-tm,tm,300);
+$  x1=M[1]+a*cosh(t)*u[1]+b*sinh(t)*v[1];
+$  y1=M[2]+a*cosh(t)*u[2]+b*sinh(t)*v[2];
+$  x2=M[1]-a*cosh(t)*u[1]+b*sinh(t)*v[1];
+$  y2=M[2]-a*cosh(t)*u[2]+b*sinh(t)*v[2];
+$  return {x1,y1,x2,y2};
+$endfunction
+>P=[-4,-1]; Q=[4,1]; a=2.5;
+>{x1,y1,x2,y2}=hiperbola(P,Q,a,1.5);
+>clg; plot2d(x1,y1,xmin=-9,xmax=9,ymin=-9,ymax=9,square=1,color=4);
+Argument ymin not in parameter list of function plot2d.
+
+Parameters:
+xv, yv, btest, a, b, c, d, xmin, xmax, r, n, logplot, grid,  ..
+frame, framecolor, square, color, thickness, style, auto,  ..
+add, user, delta, points, addpoints, pointstyle, bar, histogram,  ..
+distribution, even, steps, own, adaptive, hue, level, contour,  ..
+nc, filled, fillcolor, outline, title, xl, yl, maps, contourcolor,  ..
+contourwidth, ticks, margin, clipping, cx, cy, insimg, spectral,  ..
+cgrid, vertical, smaller, dl, niveau, levels
+
+Error in:
+... 1,xmin=-9,xmax=9,ymin=-9,ymax=9,square=1,color=4); ...
+                                                     ^
+>plot2d(x2,y2,add=1,color=4);
+>plotPoint(P,"P"); plotPoint(Q,"Q");
+% Asimtot: garis-garis melalui pusat dengan arah a u +/- b v.
+>M=(P+Q)/2; c=norm(Q-P)/2; b=sqrt(c^2-a^2); u=(Q-P)/norm(Q-P); v=[-u[2],u[1]];
+>color(8); plotLine(lineWithDirection(M,a*u+b*v)); plotLine(lineWithDirection(M,a*u-b*v)); color(1):
+ %image% Latihan_EMT4Geometry-016.png
+% Pengecekan definisi: selisih mutlak jarak ke P dan Q harus konstan sama dengan 2a=5.
+>d1=abs(sqrt((x1-P[1])^2+(y1-P[2])^2)-sqrt((x1-Q[1])^2+(y1-Q[2])^2)); min(d1), max(d1)
+5
+5
+>d2=abs(sqrt((x2-P[1])^2+(y2-P[2])^2)-sqrt((x2-Q[1])^2+(y2-Q[2])^2)); min(d2), max(d2)
+5
+5
+% Hasil: kedua cabang menghasilkan nilai konstan 5.
+>
+>
+>

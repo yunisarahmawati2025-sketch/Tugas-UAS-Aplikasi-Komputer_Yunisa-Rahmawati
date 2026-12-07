@@ -1,0 +1,170 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{hyperref}
+
+\title{\textbf{LAPORAN PRAKTIKUM KOMPUTASI MATEMATIKA}\\
+\large Kegiatan Belajar Pekan 13--14: Euler Math Toolbox (EMT) untuk Statistika}
+\author{Yunisa Rahmawati (NIM: 25030630098) \\ Kelas Matematika F --- S1 Matematika, FMIPA UNY}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Nama Mahasiswa} & : Yunisa Rahmawati \\
+\textbf{Nomor Induk Mahasiswa (NIM)} & : 25030630098 \\
+\textbf{Kelas / Program Studi} & : Matematika F / S1 Matematika \\
+\textbf{Fakultas / Universitas} & : Fakultas Matematika dan Ilmu Pengetahuan Alam, UNY \\
+\textbf{Topik Praktikum} & : Analisis Data, Distribusi Peluang, Regresi, Monte Carlo, dan Uji Hipotesis \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pendahuluan dan Ruang Lingkup Statistika di EMT}
+Euler Math Toolbox (EMT) merupakan perangkat lunak komputasi numerik, simbolik (melalui integrasi Maxima), dan visualisasi grafik yang dilengkapi pustaka statistika terpadu. Pada kegiatan belajar pekan ke-13 dan ke-14 ini, pembahasan difokuskan pada pemanfaatan EMT untuk mengolah data kuantitatif dan kategorik, melakukan simulasi stokastik, membangun berbagai jenis diagram statistika, hingga melaksanakan pengujian hipotesis parametrik maupun non-parametrik.
+
+Secara sistematis, sembilan kompetensi utama statistika yang dieksplorasi meliputi: (1) menyimpan data dalam bentuk matriks dan tabel; (2) menghasilkan data acak menggunakan fungsi distribusi peluang; (3) membaca serta menulis berkas data (`.dat`, `.tab`, `.csv`); (4) mengambil dan memparsing data dari halaman web via HTTP; (5) menghitung ukuran pemusatan, penyebaran, dan distribusi frekuensi data berkelompok; (6) menggambar grafik statistika (*boxplot*, diagram batang, lingkaran, bintang, impuls, histogram, PDF/CDF, *scatter plot*, garis, dan kurva regresi); (7) mengelola struktur tabel *frame* data dengan token kategorik maupun nilai hilang (`NAN`); (8) melakukan berbagai perhitungan uji statistika; serta (9) mengekspor variabel dan hasil analisis statistika ke berkas eksternal.
+
+\section{Terjemahan Notebook dan Eksekusi Perintah EMT4Statistika}
+
+\subsection{Statistika Deskriptif dan Distribusi Data Berkelompok}
+Seluruh fungsi distribusi kumulatif (*Cumulative Distribution Function* / CDF) dalam Euler berakhiran \texttt{...dis}, seperti \texttt{normaldis(x, m, d)} yang didefinisikan secara analitik melalui integral:
+\begin{equation}
+\text{normaldis}(x, m, d) = \int_{-\infty}^{x} \frac{1}{d\sqrt{2\pi}} \exp\left(-\frac{1}{2}\left(\frac{t - m}{d}\right)^2\right) dt
+\end{equation}
+
+\begin{verbatim}
+>M=[1000,1004,998,997,1002,1001,998,1004,998,997]; ...
+>median(M), mean(M), dev(M),
+>aspect(1.75); boxplot(M):
+>print((1-normaldis(1005,mean(M),dev(M)))*100,2,unit=" %")
+999
+999.9
+2.72641400622
+      3.07 %
+\end{verbatim}
+
+Dari 10 data pengukuran pada vektor $M$, diperoleh median $= 999$, rata-rata sampel $\bar{x} = 999{,}9$, dan simpangan baku sampel $s = 2{,}7264$. Dengan memodelkan data sebagai distribusi normal $\mathcal{N}(999{,}9;\, 2{,}7264^2)$, peluang $P(X > 1005)$ menghasilkan nilai $0{,}0307$ atau $3{,}07\%$. Untuk data berkelompok tinggi badan dengan batas kelas $r = 155{,}5 : 4 : 187{,}5$ dan frekuensi $v = [22, 71, 136, 169, 139, 71, 32, 8]$, diperoleh rata-rata berkelompok $169{,}9012$ dan simpangan baku $5{,}9891$.
+
+\subsection{Pengolahan Tabel (Data Frame) dan Token Kategorik}
+\begin{verbatim}
+>mf:=["m","f"]; yn:=["y","n"]; ev:=strtokens("g vg m b vb");
+>{MT,hd}=readtable("table.dat",tok2:=mf,tok4:=yn,tok5:=ev,tok7:=yn);
+>ctok=[2,4,5,7]; {MT,hd,tok}=readtable("table.dat",ctok=ctok);
+>mean(tablecol(MT,6))
+>MT24=tablecol(MT,[2,4]); {xu1,xu2,count}=getstatistics(MT24[1],MT24[2]);
+>writetable(count,labr=tok[xu1],labc=tok[xu2])
+2.175
+                   n         y
+         m         7         5
+         f         1        12
+\end{verbatim}
+
+\subsection{Distribusi Peluang, Regresi, dan Simulasi Monte Carlo}
+Koefisien kemencengan momen (\textit{skewness}) didefinisikan melalui rumus:
+\begin{equation}
+\text{sk}(x) = \frac{\sqrt{n} \sum_{i=1}^{n} (x_i - m)^3}{\left(\sum_{i=1}^{n} (x_i - m)^2\right)^{3/2}}
+\end{equation}
+
+\begin{verbatim}
+>normaldis(5,1,1.5)-normaldis(2,1,1.5)
+0.248662156979
+>p=polyfit([1:10],[2,3,1,5,6,3,7,8,9,8],1)
+[0.733333,  0.812121]
+>M=normal(10000,10); dev(mean(M)'), dev(median(M)')
+0.312808356044
+0.365189017877
+\end{verbatim}
+
+\subsection{Ringkasan Pengujian Hipotesis Statistika}
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l c X}
+\toprule
+\textbf{Jenis Uji Statistika} & \textbf{Perintah EMT} & \textbf{\textit{p-value}} & \textbf{Keputusan ($\alpha = 0{,}05$)} \\
+\midrule
+Uji Chi-Square (Dadu) & \texttt{chitest(...)} & 0,4988 & $p \ge 0{,}05$: $H_0$ diterima \\
+Uji-$t$ Satu Sampel & \texttt{ttest(...)} & 0,2266 & $p \ge 0{,}05$: $H_0$ diterima \\
+Uji-$t$ Dua Sampel & \texttt{tcomparedata(...)} & $6{,}06 \times 10^{-6}$ & $p < 0{,}05$: $H_0$ ditolak \\
+Uji Kesesuaian Binomial & \texttt{chitest(t1, b1)} & 0,2162 & $p \ge 0{,}05$: $H_0$ diterima \\
+Uji Tabel Kontingensi & \texttt{tabletest(A)} & 0,9907 & $p \ge 0{,}05$: $H_0$ diterima \\
+ANOVA Satu Arah & \texttt{varanalysis(...)} & 0,0138 & $p < 0{,}05$: $H_0$ ditolak \\
+Uji Median / Peringkat & \texttt{mediantest / ranktest} & 0,0242 / 0,0020 & $p < 0{,}05$: $H_0$ ditolak \\
+Uji Tanda / Wilcoxon & \texttt{signtest / wilcoxon} & 0,0547 / 0,0297 & Wilcoxon menolak $H_0$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Uraian Materi Teori Statistika}
+Diberikan sampel acak $x_1, x_2, \dots, x_n$ berukuran $n$. Rata-rata sampel ($\bar{x}$) dan simpangan baku sampel ($s$) didefinisikan sebagai:
+\begin{equation}
+\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i \qquad \text{dan} \qquad s = \sqrt{\frac{1}{n - 1} \sum_{i=1}^{n} (x_i - \bar{x})^2}
+\end{equation}
+Koefisien korelasi momen-produk Pearson ($r \in [-1, 1]$) dan model regresi linier sederhana $\hat{y} = b_0 + b_1 x$ dirumuskan sebagai:
+\begin{equation}
+r = \frac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum (x_i - \bar{x})^2 \sum (y_i - \bar{y})^2}}, \qquad b_1 = r \frac{s_y}{s_x}, \qquad b_0 = \bar{y} - b_1 \bar{x}
+\end{equation}
+Untuk menguji kesamaan rata-rata dua populasi independen homogen dan independensi pada tabel kontingensi $r \times c$:
+\begin{equation}
+t = \frac{\bar{x}_1 - \bar{x}_2}{s_p \sqrt{\frac{1}{n_1} + \frac{1}{n_2}}}, \qquad \chi^2 = \sum_{i=1}^{r} \sum_{j=1}^{c} \frac{(O_{ij} - E_{ij})^2}{E_{ij}}
+\end{equation}
+
+\section{Penyelesaian Studi Kasus Statistika Menggunakan EMT}
+
+\subsection{Studi Kasus 1: Analisis Skor Akademik Siswa (`sample.csv`)}
+\begin{verbatim}
+>{D,hd}=readtable("sample.csv",>clabs);
+>fem=D[,1]'; rd=D[,2]'; wr=D[,3]'; mt=D[,4]'; hon=D[,5]';
+>mean(mt), dev(mt), median(mt), min(mt), max(mt)
+52.645
+9.36844814273
+52
+33
+75
+>r_wm=correl(wr,mt), p_reg=polyfit(wr,mt,1)
+0.617449264485
+[20.439434,  0.609862]
+>mt_m=mt[nonzeros(fem==0)]; mt_f=mt[nonzeros(fem==1)];
+>tcomparedata(mt_m,mt_f)
+0.679858
+>{u1,u2,ct}=getstatistics(fem,hon); tabletest(ct)
+0.048853
+\end{verbatim}
+Dari $n = 200$ siswa, rata-rata skor matematika adalah $52{,}645$ ($s = 9{,}3684$), korelasi Pearson skor menulis terhadap matematika sebesar $r = 0{,}6174$ dengan regresi $\hat{y} = 20{,}4394 + 0{,}6099x$, uji-$t$ berdasarkan jenis kelamin memberikan $p = 0{,}6799 > 0{,}05$ (tidak berbeda signifikan), sedangkan uji Chi-Square antara jenis kelamin dan kelas kehormatan menghasilkan $p = 0{,}0489 < 0{,}05$ (terdapat asosiasi signifikan).
+
+\subsection{Studi Kasus 2: Analisis Deret Waktu dan Regresi Harga Saham (`GOOG.csv`)}
+\begin{verbatim}
+>{G,hdg}=readtable("GOOG.csv",>clabs);
+>open_p=G[1:53,2]'; close_p=G[1:53,5]';
+>mean(close_p), dev(close_p), min(close_p), max(close_p)
+1414.678302
+132.739398
+1072.32
+1644.41
+>correl(open_p,close_p), polyfit(open_p,close_p,1)
+0.950022
+[106.391254,  0.932421]
+\end{verbatim}
+Selama 53 pekan pengamatan, harga penutupan saham GOOG memiliki rata-rata $\$1.414{,}68$ ($s = \$132{,}74$) dengan korelasi sangat kuat $r = 0{,}9500$ terhadap harga pembukaan dan persamaan regresi $\text{Close} = 106{,}3913 + 0{,}9324 \cdot \text{Open}$.
+
+\section{Kesimpulan}
+Euler Math Toolbox (EMT) mampu menangani seluruh alur kerja statistika komputasional secara terpadu, mulai dari manajemen matriks dan tabel bertoken, perhitungan parameter deskriptif data tunggal maupun berkelompok, evaluasi distribusi peluang, simulasi Monte Carlo, pembuatan grafik statistika 2D/3D, hingga pengujian hipotesis parametrik dan non-parametrik secara akurat.
+
+\begin{thebibliography}{9}
+\bibitem{grothmann2023} Grothmann, R. (2023). \textit{Euler Math Toolbox (EMT) Tutorials: Statistics and Introduction for Users of the R Project}. Katholische Universit\"at Eichst\"att-Ingolstadt.
+\bibitem{hogg2019} Hogg, R. V., McKean, J. W., \& Craig, A. T. (2019). \textit{Introduction to Mathematical Statistics} (8th ed.). Pearson Education.
+\bibitem{walpole2012} Walpole, R. E., Myers, R. H., Myers, S. L., \& Ye, K. (2012). \textit{Probability \& Statistics for Engineers \& Scientists} (9th ed.). Prentice Hall.
+\end{thebibliography}
+
+\end{document}

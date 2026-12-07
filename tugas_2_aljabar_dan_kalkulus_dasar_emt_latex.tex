@@ -1,0 +1,76 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{\textbf{LAPORAN PRAKTIKUM KOMPUTASI MATEMATIKA}\\
+\large Kegiatan Belajar Pekan 2: Komputasi Aljabar dan Kalkulus Dasar dengan EMT}
+\author{Yunisa Rahmawati (NIM: 25030630098) \\ Kelas Matematika F --- S1 Matematika, FMIPA UNY}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Nama Mahasiswa} & : Yunisa Rahmawati \\
+\textbf{Nomor Induk Mahasiswa} & : 25030630098 \\
+\textbf{Kelas / Program Studi} & : Matematika F / S1 Matematika \\
+\textbf{Topik Praktikum} & : Ekspresi Simbolik Maxima, Persamaan, Turunan, dan Integral Dasar \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pendahuluan}
+Salah satu keunggulan utama Euler Math Toolbox (EMT) adalah kemampuannya menjembatani komputasi numerik dengan manipulasi simbolik melalui perangkat lunak Maxima yang tertanam langsung di dalam antarmuka EMT. Pada pekan kedua ini, dibahas penggunaan awalan simbolik \texttt{\&} dan \texttt{\&=}, penyederhanaan serta pemfaktoran ekspresi aljabar, penyelesaian persamaan polinomial maupun sistem persamaan, serta perhitungan limit, turunan, dan integral simbolik maupun numerik.
+
+\section{Materi Inti dan Perintah Kunci EMT}
+\begin{enumerate}
+    \item \textbf{Mode Simbolik (\texttt{\&} dan \texttt{\&=}):} Menambahkan tanda \texttt{\&} di awal baris perintah meneruskan ekspresi ke mesin simbolik Maxima. Penugasan ekspresi simbolik ke dalam variabel dilakukan melalui operator \texttt{\&=}.
+    \item \textbf{Manipulasi Aljabar:} Fungsi \texttt{expand()} menjabarkan perkalian polinomial, \texttt{factor()} memfaktorkan suku banyak, dan \texttt{ratsimp()} menyederhanakan pecahan rasional.
+    \item \textbf{Penyelesaian Persamaan:} Fungsi \texttt{solve()} mencari akar-akar eksak secara simbolik, sedangkan \texttt{bisect()}, \texttt{secant()}, dan \texttt{newton()} digunakan untuk pendekatan akar numerik pada persamaan transenden.
+    \item \textbf{Kalkulus Dasar Simbolik:} Fungsi \texttt{limit()}, \texttt{diff()}, dan \texttt{integrate()} masing-masing digunakan untuk menghitung nilai limit, turunan, serta integral tak tentu dan integral tentu.
+\end{enumerate}
+
+\section{Implementasi Perintah dan Keluaran}
+\begin{verbatim}
+// Penjabaran dan pemfaktoran aljabar simbolik
+>&expand((x + 2)^3 - (x - 1)^2)
+                              3      2
+                             x  + 5 x  + 14 x + 7
+
+>&factor(x^3 - 6*x^2 + 11*x - 6)
+                           (x - 3) (x - 2) (x - 1)
+
+// Penyelesaian persamaan kuadrat dan sistem persamaan linier
+>&solve(2*x^2 - 5*x - 3 = 0, x)
+                                     1
+                               [x = - -, x = 3]
+                                     2
+
+>&solve([2*x + 3*y = 12, x - y = 1], [x, y])
+                               [[x = 3, y = 2]]
+
+// Turunan dan integral simbolik
+>f &= x^4 * exp(-2*x);
+>&diff(f, x)
+                            3  - 2 x      4  - 2 x
+                         4 x  e      - 2 x  e
+
+>&integrate(sin(x)^2, x, 0, pi)
+                                      pi
+                                      --
+                                      2
+\end{verbatim}
+
+\section{Kesimpulan}
+Integrasi Maxima pada EMT memungkinkan penyelesaian permasalahan aljabar dan kalkulus secara eksak (simbolik) tanpa kehilangan ketelitian analitik, sekaligus memberikan fleksibilitas untuk langsung mengevaluasi hasil simbolik tersebut ke dalam bentuk numerik.
+
+\end{document}
